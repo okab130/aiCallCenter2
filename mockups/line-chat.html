@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LINE - コールセンター問い合わせ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .phone-frame {
+            width: 375px;
+            height: 667px;
+            background: #fff;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* LINEヘッダー */
+        .line-header {
+            background: #06c755;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .back-btn {
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .header-info {
+            flex: 1;
+        }
+        
+        .header-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .header-status {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        
+        .menu-btn {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* チャットエリア */
+        .chat-container {
+            flex: 1;
+            background: #e8e8e8;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        /* メッセージ */
+        .message {
+            display: flex;
+            gap: 8px;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-left {
+            flex-direction: row;
+        }
+        
+        .message-right {
+            flex-direction: row-reverse;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .avatar-bot {
+            background: #06c755;
+        }
+        
+        .avatar-customer {
+            background: #666;
+        }
+        
+        .message-content {
+            max-width: 70%;
+        }
+        
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        
+        .message-left .message-bubble {
+            background: white;
+            border-top-left-radius: 4px;
+        }
+        
+        .message-right .message-bubble {
+            background: #06c755;
+            color: white;
+            border-top-right-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 10px;
+            color: #999;
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+        
+        .message-right .message-time {
+            text-align: right;
+        }
+        
+        .system-message {
+            background: rgba(0,0,0,0.1);
+            color: #666;
+            text-align: center;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin: 8px auto;
+        }
+        
+        /* ボタンメッセージ */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .line-button {
+            background: white;
+            border: 1px solid #06c755;
+            color: #06c755;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .line-button:hover {
+            background: #06c755;
+            color: white;
+        }
+        
+        /* 画像メッセージ */
+        .message-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 4px;
+            background: #ddd;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+        
+        /* 入力エリア */
+        .input-area {
+            background: white;
+            border-top: 1px solid #ddd;
+            padding: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .input-icon {
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #06c755;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        /* Rich Menu */
+        .rich-menu {
+            background: white;
+            border-top: 1px solid #ddd;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            height: 120px;
+        }
+        
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            border-right: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .menu-item:last-child {
+            border-right: none;
+        }
+        
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .menu-icon {
+            font-size: 28px;
+        }
+        
+        .menu-label {
+            font-size: 11px;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        /* ステータスカード */
+        .status-card {
+            background: #f0f9ff;
+            border: 1px solid #06c755;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .status-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #06c755;
+        }
+        
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .status-label {
+            color: #666;
+        }
+        
+        .status-value {
+            font-weight: 600;
+        }
+        
+        /* 満足度評価 */
+        .rating-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .rating-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        
+        .rating-stars {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .star-option {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .star-option:hover {
+            background: #06c755;
+            color: white;
+            border-color: #06c755;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- LINEヘッダー -->
+        <div class="line-header">
+            <div class="back-btn">←</div>
+            <div class="header-info">
+                <div class="header-name">📞 カスタマーサポート</div>
+                <div class="header-status">オンライン</div>
+            </div>
+            <div class="menu-btn">⋮</div>
+        </div>
+        
+        <!-- チャットエリア -->
+        <div class="chat-container">
+            <!-- システムメッセージ -->
+            <div class="system-message">2025/01/08</div>
+            
+            <!-- Botからの初回メッセージ -->
+            <div class="message message-left">
+                <div class="avatar avatar-bot">🤖</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        お問い合わせありがとうございます！<br>
+                        カスタマーサポートです。<br><br>
+                        どのようなご用件でしょうか？<br>
+                        下記のボタンから選択するか、<br>
+                        直接メッセージをお送りください。
+                        <div class="button-group">
+                            <div class="line-button">📝 新規問い合わせ</div>
+                            <div class="line-button">🔍 状況確認</div>
+                            <div class="line-button">❓ よくある質問</div>
+                        </div>
+                    </div>
+                    <div class="message-time">10:30</div>
+                </div>
+            </div>
+            
+            <!-- 顧客からのメッセージ -->
+            <div class="message message-right">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        製品Aを購入したのですが、初期設定の方法がわかりません。
+                    </div>
+                    <div class="message-time">10:31</div>
+                </div>
+            </div>
+            
+            <!-- 画像送信 -->
+            <div class="message message-right">
+                <div class="message-content">
+                    <div class="message-image">📷 画像</div>
+                    <div class="message-time">10:31</div>
+                </div>
+            </div>
+            
+            <!-- Botの自動応答 -->
+            <div class="message message-left">
+                <div class="avatar avatar-bot">🤖</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        お問い合わせを受け付けました！<br><br>
+                        問い合わせ番号: <strong>INQ-20250108-0023</strong><br><br>
+                        担当者が確認次第、ご連絡いたします。<br>
+                        しばらくお待ちください。
+                    </div>
+                    <div class="message-time">10:32</div>
+                </div>
+            </div>
+            
+            <div class="system-message">担当者が対応を開始しました</div>
+            
+            <!-- オペレーターからのメッセージ -->
+            <div class="message message-left">
+                <div class="avatar avatar-bot">田</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        山田様、お問い合わせいただきありがとうございます。<br>
+                        田中が担当させていただきます。<br><br>
+                        製品Aの初期設定についてサポートいたします。<br>
+                        添付いただいた画像を確認しました。
+                    </div>
+                    <div class="message-time">10:35</div>
+                </div>
+            </div>
+            
+            <div class="message message-left">
+                <div class="avatar avatar-bot">田</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        まず、アプリを開いて<br>
+                        「設定」→「初期設定」の順に<br>
+                        タップしてください。<br><br>
+                        「新規セットアップ」を選択していただけますでしょうか。
+                    </div>
+                    <div class="message-time">10:36</div>
+                </div>
+            </div>
+            
+            <!-- 顧客の返信 -->
+            <div class="message message-right">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        ありがとうございます！<br>
+                        「新規セットアップ」を選択しました。<br>
+                        次は何をすればよいでしょうか。
+                    </div>
+                    <div class="message-time">10:38</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 入力エリア -->
+        <div class="input-area">
+            <div class="input-icon">📎</div>
+            <input type="text" class="message-input" placeholder="メッセージを入力">
+            <button class="send-btn">▶</button>
+        </div>
+        
+        <!-- Rich Menu -->
+        <div class="rich-menu">
+            <div class="menu-item">
+                <div class="menu-icon">📝</div>
+                <div class="menu-label">新規問合</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-icon">🔍</div>
+                <div class="menu-label">状況確認</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-icon">❓</div>
+                <div class="menu-label">FAQ</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

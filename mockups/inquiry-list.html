@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>問い合わせ一覧 - LINEコールセンターシステム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .header {
+            background-color: #1976d2;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 56px;
+            bottom: 0;
+            width: 240px;
+            background-color: #fff;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 16px 0;
+        }
+        
+        .sidebar-item {
+            padding: 12px 24px;
+            cursor: pointer;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .sidebar-item.active {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+        
+        .main-content {
+            margin-left: 240px;
+            padding: 24px;
+            margin-top: 56px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background-color: #1976d2;
+            color: white;
+        }
+        
+        .search-filter-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .search-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-toolbar {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .bulk-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: #f5f5f5;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+        
+        tr:hover {
+            background-color: #fafafa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .badge-new {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .badge-assigned {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .badge-in-progress {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .badge-pending {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .badge-resolved {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .badge-closed {
+            background-color: #e0e0e0;
+            color: #616161;
+        }
+        
+        .badge-urgent {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .badge-high {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        .badge-medium {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .badge-low {
+            background-color: #f5f5f5;
+            color: #757575;
+        }
+        
+        .sla-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .sla-ok {
+            color: #4caf50;
+        }
+        
+        .sla-warning {
+            color: #ff9800;
+        }
+        
+        .sla-danger {
+            color: #f44336;
+        }
+        
+        .pagination {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .page-btn.active {
+            background-color: #1976d2;
+            color: white;
+            border-color: #1976d2;
+        }
+        
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .inquiry-link {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .inquiry-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">📞 LINEコールセンターシステム</div>
+        <div style="color: white;">田中 太郎 (オペレーター)</div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">📊 ダッシュボード</li>
+            <li class="sidebar-item active">📝 問い合わせ一覧</li>
+            <li class="sidebar-item">👥 顧客一覧</li>
+            <li class="sidebar-item">👤 ユーザ管理</li>
+            <li class="sidebar-item">📁 カテゴリ管理</li>
+            <li class="sidebar-item">📦 製品管理</li>
+            <li class="sidebar-item">📈 レポート</li>
+            <li class="sidebar-item">⚙️ 設定</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">問い合わせ一覧</h1>
+            <button class="btn btn-primary">+ 新規問い合わせ作成</button>
+        </div>
+        
+        <div class="search-filter-bar">
+            <div class="search-row">
+                <input type="text" class="search-input" placeholder="🔍 問い合わせ番号、顧客名、件名で検索...">
+                <button class="btn btn-primary">検索</button>
+            </div>
+            
+            <div class="filter-row">
+                <select class="filter-select">
+                    <option>すべてのステータス</option>
+                    <option>新規</option>
+                    <option>割当済み</option>
+                    <option>対応中</option>
+                    <option>保留中</option>
+                    <option>解決済み</option>
+                    <option>完了</option>
+                </select>
+                
+                <select class="filter-select">
+                    <option>すべてのカテゴリ</option>
+                    <option>製品サポート</option>
+                    <option>請求・支払</option>
+                    <option>配送・物流</option>
+                    <option>返品・交換</option>
+                    <option>新規契約</option>
+                </select>
+                
+                <select class="filter-select">
+                    <option>すべての優先度</option>
+                    <option>緊急</option>
+                    <option>高</option>
+                    <option>中</option>
+                    <option>低</option>
+                </select>
+                
+                <select class="filter-select">
+                    <option>すべてのチャネル</option>
+                    <option>LINE</option>
+                    <option>Email</option>
+                    <option>Web</option>
+                    <option>電話</option>
+                </select>
+                
+                <select class="filter-select">
+                    <option>すべての担当者</option>
+                    <option>田中オペレーター</option>
+                    <option>山本オペレーター</option>
+                    <option>佐々木オペレーター</option>
+                    <option>未割当</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-toolbar">
+                <div class="bulk-actions">
+                    <button class="btn" style="background: #f5f5f5;">一括割当</button>
+                    <button class="btn" style="background: #f5f5f5;">一括ステータス変更</button>
+                    <button class="btn" style="background: #f5f5f5;">CSVエクスポート</button>
+                </div>
+                <div class="pagination-info">全 156件</div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" class="checkbox"></th>
+                        <th>問い合わせ番号 ↓</th>
+                        <th>顧客名</th>
+                        <th>件名</th>
+                        <th>カテゴリ</th>
+                        <th>ステータス</th>
+                        <th>優先度</th>
+                        <th>チャネル</th>
+                        <th>担当者</th>
+                        <th>受付日時</th>
+                        <th>SLA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0025</a></td>
+                        <td>山田 花子</td>
+                        <td>製品Aの使い方について</td>
+                        <td>製品サポート</td>
+                        <td><span class="badge badge-new">新規</span></td>
+                        <td><span class="badge badge-urgent">緊急</span></td>
+                        <td>LINE</td>
+                        <td>未割当</td>
+                        <td>2025/01/08 13:15</td>
+                        <td><div class="sla-status sla-danger">⚠️ 超過</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0024</a></td>
+                        <td>佐藤 太郎</td>
+                        <td>請求書の内容確認</td>
+                        <td>請求・支払</td>
+                        <td><span class="badge badge-in-progress">対応中</span></td>
+                        <td><span class="badge badge-high">高</span></td>
+                        <td>Email</td>
+                        <td>田中オペレーター</td>
+                        <td>2025/01/08 12:45</td>
+                        <td><div class="sla-status sla-ok">✓ OK</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0023</a></td>
+                        <td>鈴木 一郎</td>
+                        <td>サービス申込方法</td>
+                        <td>新規契約</td>
+                        <td><span class="badge badge-assigned">割当済み</span></td>
+                        <td><span class="badge badge-medium">中</span></td>
+                        <td>Web</td>
+                        <td>山本オペレーター</td>
+                        <td>2025/01/08 12:30</td>
+                        <td><div class="sla-status sla-ok">✓ OK</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0022</a></td>
+                        <td>高橋 美咲</td>
+                        <td>配送状況の確認</td>
+                        <td>配送・物流</td>
+                        <td><span class="badge badge-in-progress">対応中</span></td>
+                        <td><span class="badge badge-medium">中</span></td>
+                        <td>LINE</td>
+                        <td>佐々木オペレーター</td>
+                        <td>2025/01/08 11:20</td>
+                        <td><div class="sla-status sla-warning">⏰ 接近</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0021</a></td>
+                        <td>伊藤 健二</td>
+                        <td>返品手続きについて</td>
+                        <td>返品・交換</td>
+                        <td><span class="badge badge-pending">保留中</span></td>
+                        <td><span class="badge badge-high">高</span></td>
+                        <td>電話</td>
+                        <td>田中オペレーター</td>
+                        <td>2025/01/08 10:50</td>
+                        <td><div class="sla-status sla-ok">✓ OK</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0020</a></td>
+                        <td>渡辺 次郎</td>
+                        <td>アカウント設定変更</td>
+                        <td>アカウント管理</td>
+                        <td><span class="badge badge-resolved">解決済み</span></td>
+                        <td><span class="badge badge-low">低</span></td>
+                        <td>LINE</td>
+                        <td>山本オペレーター</td>
+                        <td>2025/01/08 10:15</td>
+                        <td><div class="sla-status sla-ok">✓ OK</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0019</a></td>
+                        <td>中村 美香</td>
+                        <td>パスワードリセット依頼</td>
+                        <td>アカウント管理</td>
+                        <td><span class="badge badge-closed">完了</span></td>
+                        <td><span class="badge badge-medium">中</span></td>
+                        <td>Web</td>
+                        <td>佐々木オペレーター</td>
+                        <td>2025/01/08 09:30</td>
+                        <td><div class="sla-status sla-ok">✓ OK</div></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td><a href="#" class="inquiry-link">INQ-20250108-0018</a></td>
+                        <td>小林 正樹</td>
+                        <td>製品Bの不具合報告</td>
+                        <td>製品サポート</td>
+                        <td><span class="badge badge-in-progress">対応中</span></td>
+                        <td><span class="badge badge-urgent">緊急</span></td>
+                        <td>LINE</td>
+                        <td>田中オペレーター</td>
+                        <td>2025/01/08 09:00</td>
+                        <td><div class="sla-status sla-ok">✓ OK</div></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                <div class="pagination-info">1 - 50 / 156件を表示</div>
+                <div class="pagination-controls">
+                    <button class="page-btn">←</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn">4</button>
+                    <button class="page-btn">→</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

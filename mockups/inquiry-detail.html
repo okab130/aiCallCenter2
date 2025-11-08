@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>問い合わせ詳細 - LINEコールセンターシステム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .header {
+            background-color: #1976d2;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 0;
+            margin-top: 56px;
+            height: calc(100vh - 56px);
+        }
+        
+        /* 左サイドバー - 問い合わせ情報 */
+        .left-sidebar {
+            background: white;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .info-section {
+            margin-bottom: 24px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        
+        .status-select, .priority-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-urgent {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .sla-box {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+        
+        .sla-warning {
+            color: #e65100;
+            font-weight: 600;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #1976d2;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .file-list {
+            list-style: none;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        /* 中央エリア - チャット */
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            background: #fafafa;
+        }
+        
+        .chat-header {
+            background: white;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .message-customer {
+            flex-direction: row;
+        }
+        
+        .message-operator {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .message-content {
+            max-width: 60%;
+        }
+        
+        .message-header {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .message-customer .message-bubble {
+            background: white;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .message-operator .message-bubble {
+            background: #1976d2;
+            color: white;
+        }
+        
+        .message-system .message-bubble {
+            background: #f5f5f5;
+            color: #666;
+            text-align: center;
+            margin: 0 auto;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+        
+        .chat-input-area {
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 16px 20px;
+        }
+        
+        .internal-note-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .input-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+        
+        .input-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .icon-btn {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        /* 右サイドバー - 顧客情報 */
+        .right-sidebar {
+            background: white;
+            border-left: 1px solid #e0e0e0;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .customer-profile {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .customer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 600;
+            margin: 0 auto 12px;
+        }
+        
+        .customer-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .customer-type {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .customer-tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            justify-content: center;
+        }
+        
+        .tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .customer-details {
+            margin-bottom: 24px;
+        }
+        
+        .detail-row {
+            margin-bottom: 12px;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .history-section {
+            margin-top: 24px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .history-number {
+            color: #1976d2;
+            font-weight: 600;
+        }
+        
+        .history-date {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>📞 LINEコールセンターシステム / 問い合わせ詳細</div>
+        <div style="color: white;">田中 太郎 (オペレーター)</div>
+    </div>
+    
+    <div class="main-container">
+        <!-- 左サイドバー -->
+        <div class="left-sidebar">
+            <div class="info-section">
+                <div class="info-label">問い合わせ番号</div>
+                <div class="info-value" style="font-weight: 600; font-size: 16px;">INQ-20250108-0023</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">ステータス</div>
+                <select class="status-select">
+                    <option>新規</option>
+                    <option>割当済み</option>
+                    <option selected>対応中</option>
+                    <option>保留中</option>
+                    <option>解決済み</option>
+                    <option>完了</option>
+                </select>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">優先度</div>
+                <select class="priority-select">
+                    <option>低</option>
+                    <option>中</option>
+                    <option>高</option>
+                    <option selected>緊急</option>
+                </select>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">カテゴリ</div>
+                <div class="info-value">製品サポート</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">製品・サービス</div>
+                <div class="info-value">製品A v2.1</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">チャネル</div>
+                <div class="info-value">📱 LINE</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">担当者</div>
+                <select class="status-select">
+                    <option>未割当</option>
+                    <option selected>田中オペレーター</option>
+                    <option>山本オペレーター</option>
+                    <option>佐々木オペレーター</option>
+                </select>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">受付日時</div>
+                <div class="info-value">2025/01/08 10:30</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">初回応答日時</div>
+                <div class="info-value">2025/01/08 10:35 (5分)</div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">SLA状態</div>
+                <div class="sla-box">
+                    <div class="sla-warning">⚠️ 解決期限接近</div>
+                    <div style="font-size: 12px; margin-top: 4px;">
+                        残り: 1時間15分<br>
+                        目標: 4時間以内
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-label">添付ファイル</div>
+                <ul class="file-list">
+                    <li class="file-item">
+                        📷 screenshot.png (245KB)
+                    </li>
+                    <li class="file-item">
+                        📄 error_log.txt (12KB)
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="info-section" style="margin-top: 32px;">
+                <button class="btn btn-success">✓ 解決としてマーク</button>
+                <button class="btn btn-primary">↗️ エスカレーション</button>
+                <button class="btn btn-secondary">↪️ 転送</button>
+                <button class="btn btn-danger">✕ クローズ</button>
+            </div>
+        </div>
+        
+        <!-- 中央エリア - チャット -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="chat-title">製品Aの使い方について</div>
+                <div style="font-size: 12px; color: #666;">山田 花子 さんとの会話</div>
+            </div>
+            
+            <div class="chat-messages">
+                <!-- システムメッセージ -->
+                <div class="message message-system">
+                    <div class="message-content">
+                        <div class="message-bubble">問い合わせが作成されました - 2025/01/08 10:30</div>
+                    </div>
+                </div>
+                
+                <!-- 顧客からのメッセージ -->
+                <div class="message message-customer">
+                    <div class="message-avatar">山</div>
+                    <div class="message-content">
+                        <div class="message-header">山田 花子 (顧客)</div>
+                        <div class="message-bubble">
+                            製品Aを購入したのですが、初期設定の方法がわかりません。
+                            マニュアルを見てもうまくいきませんでした。
+                            スクリーンショットを添付しますので、確認していただけますでしょうか。
+                        </div>
+                        <div class="message-time">10:30</div>
+                    </div>
+                </div>
+                
+                <!-- システムメッセージ -->
+                <div class="message message-system">
+                    <div class="message-content">
+                        <div class="message-bubble">田中オペレーターが担当に割り当てられました - 10:32</div>
+                    </div>
+                </div>
+                
+                <!-- オペレーターからのメッセージ -->
+                <div class="message message-operator">
+                    <div class="message-avatar">田</div>
+                    <div class="message-content">
+                        <div class="message-header">田中オペレーター</div>
+                        <div class="message-bubble">
+                            山田様、お問い合わせいただきありがとうございます。
+                            製品Aの初期設定についてサポートさせていただきます。
+                            
+                            添付いただいたスクリーンショットを確認いたしました。
+                            設定の手順をご案内いたします。
+                        </div>
+                        <div class="message-time">10:35 ✓✓</div>
+                    </div>
+                </div>
+                
+                <div class="message message-operator">
+                    <div class="message-avatar">田</div>
+                    <div class="message-content">
+                        <div class="message-header">田中オペレーター</div>
+                        <div class="message-bubble">
+                            まず、アプリを開いて「設定」→「初期設定」の順にタップしてください。
+                            そちらで「新規セットアップ」を選択していただけますでしょうか。
+                        </div>
+                        <div class="message-time">10:36 ✓✓</div>
+                    </div>
+                </div>
+                
+                <!-- 顧客からのメッセージ -->
+                <div class="message message-customer">
+                    <div class="message-avatar">山</div>
+                    <div class="message-content">
+                        <div class="message-header">山田 花子 (顧客)</div>
+                        <div class="message-bubble">
+                            ありがとうございます！
+                            「新規セットアップ」を選択しました。
+                            次は何をすればよいでしょうか。
+                        </div>
+                        <div class="message-time">10:38</div>
+                    </div>
+                </div>
+                
+                <div class="message message-operator">
+                    <div class="message-avatar">田</div>
+                    <div class="message-content">
+                        <div class="message-header">田中オペレーター</div>
+                        <div class="message-bubble">
+                            承知しました。
+                            次に、お使いのデバイスの種類を選択する画面が表示されると思います。
+                            iPhone、Android、PCのいずれかを選択してください。
+                        </div>
+                        <div class="message-time">10:39 ✓</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <div class="internal-note-toggle">
+                    <input type="checkbox" id="internal-note">
+                    <label for="internal-note">📝 内部メモとして投稿（顧客に非表示）</label>
+                </div>
+                
+                <div class="input-box">
+                    <textarea class="message-input" placeholder="メッセージを入力..."></textarea>
+                </div>
+                
+                <div class="input-actions">
+                    <div class="action-buttons">
+                        <button class="icon-btn">📎 ファイル</button>
+                        <button class="icon-btn">📋 テンプレート</button>
+                        <button class="icon-btn">😊 絵文字</button>
+                    </div>
+                    <button class="btn btn-primary" style="width: auto; padding: 10px 24px;">送信</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右サイドバー -->
+        <div class="right-sidebar">
+            <div class="customer-profile">
+                <div class="customer-avatar">山</div>
+                <div class="customer-name">山田 花子</div>
+                <div class="customer-type">個人顧客</div>
+                <div class="customer-tags">
+                    <span class="tag">新規顧客</span>
+                    <span class="tag">製品A購入</span>
+                </div>
+            </div>
+            
+            <div class="customer-details">
+                <div class="section-title">顧客情報</div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">メールアドレス</div>
+                    <div class="detail-value">yamada@example.com</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">電話番号</div>
+                    <div class="detail-value">080-1234-5678</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">登録日</div>
+                    <div class="detail-value">2025/01/05</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">登録経路</div>
+                    <div class="detail-value">LINE公式アカウント</div>
+                </div>
+            </div>
+            
+            <div class="history-section">
+                <div class="section-title">過去の問い合わせ</div>
+                
+                <div class="history-item">
+                    <div class="history-number">INQ-20250106-0012</div>
+                    <div>購入方法について</div>
+                    <div class="history-date">2025/01/06 (完了)</div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 12px;">
+                    <a href="#" style="color: #1976d2; font-size: 13px; text-decoration: none;">すべて表示 →</a>
+                </div>
+            </div>
+            
+            <div class="history-section">
+                <div class="section-title">統計</div>
+                <div class="detail-row">
+                    <div class="detail-label">総問い合わせ数</div>
+                    <div class="detail-value">2件</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">平均満足度</div>
+                    <div class="detail-value">⭐⭐⭐⭐⭐ 5.0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
